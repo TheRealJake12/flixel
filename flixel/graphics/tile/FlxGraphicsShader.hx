@@ -5,10 +5,10 @@ import openfl.display.GraphicsShader;
 class FlxGraphicsShader extends GraphicsShader
 {
 	@:glVertexHeader("
+		const bool hasColorTransform = true; // deprecated
 		attribute float alpha;
 		attribute vec4 colorMultiplier;
 		attribute vec4 colorOffset;
-		uniform bool hasColorTransform; // deprecated
 		uniform bool hasColorMults;
 		uniform bool hasColorOffsets;
 	", true)
@@ -28,13 +28,17 @@ class FlxGraphicsShader extends GraphicsShader
 			openfl_ColorOffsetv += (colorOffset / 255.0);
 	", true)
 	@:glFragmentHeader("
-		uniform bool hasTransform; // deprecated
-		uniform bool hasColorTransform; // deprecated
+		uniform bool hasColorTransform; // deprecated, use hasColorMults || hasColorOffsets
+		uniform bool hasTransform; // deprecated, use hasAlpha
+		uniform bool hasAlpha; // true on sprite batches, false on camera filters
 		uniform bool hasColorMults;
 		uniform bool hasColorOffsets;
 		vec4 flixel_texture2D(sampler2D bitmap, vec2 coord)
 		{
 			vec4 color = texture2D(bitmap, coord);
+			if (!hasAlpha)
+				return color;
+			
 			if (color.a == 0.0)
 				return vec4(0.0, 0.0, 0.0, 0.0);
 			
